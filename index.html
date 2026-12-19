@@ -141,7 +141,7 @@ h2{font-size:32px;font-weight:400;margin:8px 0 18px} .intro{max-width:560px;marg
 const target = new Date('2027-01-29T15:00:00+07:00').getTime();
 function tick(){let diff=Math.max(0,target-Date.now());const vals={days:Math.floor(diff/86400000),hours:Math.floor(diff%86400000/3600000),minutes:Math.floor(diff%3600000/60000),seconds:Math.floor(diff%60000/1000)};for(const [id,v] of Object.entries(vals))document.getElementById(id).textContent=String(v).padStart(2,'0')}
 tick();setInterval(tick,1000);
-const RSVP_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbz3x0ID1_vUURAqmnRu0KO03L6fr6eYyPTfeE2rtZxKH1S3_Hc9gsCel_TCOdb8fs28lQ/exec';
+const RSVP_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyKWAweZd2UXHFNXlgvcBbmWNP-MIfCWbcCwy2LyvgCzWvUkqj9dF1DEcH9b5R6QGv3XA/exec';
 async function sendWish(){
  const name=document.getElementById('guestName').value.trim();
  const attendance=document.getElementById('attendance').value;
