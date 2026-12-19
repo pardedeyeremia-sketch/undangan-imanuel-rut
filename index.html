@@ -131,7 +131,7 @@ h2{font-size:32px;font-weight:400;margin:8px 0 18px} .intro{max-width:560px;marg
   <label for="guestWish">Ucapan & doa</label>
   <textarea id="guestWish" rows="5" placeholder="Tuliskan ucapan dan doa Anda di sini..." maxlength="1000"></textarea>
   <button class="btn" type="button" onclick="sendWish()">Kirim Konfirmasi & Ucapan</button>
-  <p class="form-note">Konfirmasi dan ucapan akan dikirim ke keluarga melalui WhatsApp.</p>
+  <p class="form-note" id="rsvpStatus" role="status">Konfirmasi dan ucapan akan disimpan ke buku tamu digital.</p>
  </div>
 </section>
 <section class="closing"><div class="ornament">✦</div><h2>Terima Kasih</h2><p>Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu, Saudara/i berkenan hadir dan memberikan doa restu.</p><p>Tuhan memberkati.</p><h2 style="margin-top:28px">Imanuel & Rut</h2></section>
@@ -141,13 +141,42 @@ h2{font-size:32px;font-weight:400;margin:8px 0 18px} .intro{max-width:560px;marg
 const target = new Date('2027-01-29T15:00:00+07:00').getTime();
 function tick(){let diff=Math.max(0,target-Date.now());const vals={days:Math.floor(diff/86400000),hours:Math.floor(diff%86400000/3600000),minutes:Math.floor(diff%3600000/60000),seconds:Math.floor(diff%60000/1000)};for(const [id,v] of Object.entries(vals))document.getElementById(id).textContent=String(v).padStart(2,'0')}
 tick();setInterval(tick,1000);
-function sendWish(){
+const RSVP_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbz3x0ID1_vUURAqmnRu0KO03L6fr6eYyPTfeE2rtZxKH1S3_Hc9gsCel_TCOdb8fs28lQ/exec';
+async function sendWish(){
  const name=document.getElementById('guestName').value.trim();
  const attendance=document.getElementById('attendance').value;
  const wish=document.getElementById('guestWish').value.trim();
+ const button=document.querySelector('#rsvp .wish-form button.btn');
+ const status=document.getElementById('rsvpStatus');
  if(!name||!attendance){alert('Mohon isi nama dan konfirmasi kehadiran.');return;}
- const message='Konfirmasi Kehadiran & Ucapan Doa\\nPernikahan Imanuel Ginting, A.Md. dan Rut Patak Pardede\\n\\nNama: '+name+'\\nKehadiran: '+attendance+'\\nUcapan & doa: '+(wish||'-');
- window.open('https://wa.me/6283843500130?text='+encodeURIComponent(message),'_blank','noopener');
+ if(button) button.disabled=true;
+ if(button) button.textContent='Mengirim...';
+ if(status) status.textContent='Sedang mengirim konfirmasi Anda...';
+ const formData=new URLSearchParams();
+ formData.append('nama',name);
+ formData.append('kehadiran',attendance);
+ formData.append('ucapan',wish);
+ try{
+  // Apps Script menerima POST form-urlencoded. Mode no-cors diperlukan
+  // karena endpoint Google Apps Script berada di domain berbeda.
+  await fetch(RSVP_WEB_APP_URL,{
+   method:'POST',
+   mode:'no-cors',
+   body:formData
+  });
+  if(status) status.textContent='Permintaan RSVP sudah dikirim. Terima kasih atas konfirmasi dan doanya!';
+  alert('Terima kasih! Konfirmasi kehadiran dan ucapan Anda sudah dikirim.');
+  document.getElementById('guestName').value='';
+  document.getElementById('attendance').value='';
+  document.getElementById('guestWish').value='';
+ }catch(error){
+  console.error('Gagal mengirim RSVP:',error);
+  if(status) status.textContent='Pengiriman belum berhasil. Periksa koneksi internet lalu coba kembali.';
+  alert('Maaf, RSVP belum berhasil dikirim. Periksa koneksi internet lalu coba kembali.');
+ }finally{
+  if(button) button.disabled=false;
+  if(button) button.textContent='Kirim Konfirmasi & Ucapan';
+ }
 }
 function copyAccount(value){if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(value).then(()=>alert('Nomor rekening berhasil disalin.')).catch(()=>fallbackCopy(value));else fallbackCopy(value)}
 function fallbackCopy(value){const t=document.createElement('textarea');t.value=value;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();alert('Nomor rekening disalin.')}
